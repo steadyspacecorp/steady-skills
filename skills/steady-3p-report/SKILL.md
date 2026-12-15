@@ -42,12 +42,13 @@ Use every source that's connected. Tell the user which ones you used.
 - Comments added in the period.
 - The parent item, so you can name what this work rolls up to.
 
-If no tracker connector is available, use Steady's copy of the tracker activity (`get_activities` with `kinds: ["Jira"]`, or the matching kind). It shows what changed, but not the backlog or the sprint plan. Say so in the source notes. If it comes back empty, you have no tracker data at all. Say that plainly in the gaps, and build the report from check-ins, pull requests, and goals.
+If no tracker connector is available, Steady's copy of the tracker activity (see the next section) is your only tracker data. It shows what changed, but not the backlog or the sprint plan. Say so in the source notes. If it also comes back empty, you have no tracker data at all. Say that plainly in the gaps, and build the report from check-ins, pull requests, and goals.
 
 **Steady (through the Steady MCP server).** Load the Steady tools if they aren't loaded yet. Call `get_me` first and settle on one team before you pull anything else. Then run the rest in parallel, scoped to that team and the period:
 
 - `get_check_ins(team_ids, date_start, date_end)`. This is the team's own account of the work: the reasons behind it and the blockers. The newest check-ins also hold the intentions for the next period.
 - `get_activities(team_ids, date_start, date_end, kinds: ["GitHub PR", "GitHub review"])`. Pull requests that were opened, and reviews that were given. Steady records a pull request as opened or approved. It doesn't record the merge, so call a pull request merged only when the tracker or a check-in says so. Use the matching kinds if the team uses GitLab or another host.
+- `get_activities(team_ids, date_start, date_end, kinds: ["Jira"])`, or the matching kind for another tracker. Pull this even when a tracker connector is available. It shows which person created, updated, or was assigned each issue, which the tracker's current state doesn't. Use it to tie check-in lines and blockers to specific issues, and to find work on the item that nobody wrote up.
 - `get_goals(team_ids)`, then `get_goal_updates(goal_ids, date_start)` if a goal maps to the item. Goal updates carry progress and confidence values. Give the date of the update when you cite them, because they go stale between updates.
 - `get_absences(team_ids, date_start, date_end)` with the dates of the next period. Planned time off is a fact the Plans section should account for.
 
